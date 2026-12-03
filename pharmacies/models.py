@@ -1,0 +1,42 @@
+from django.db import models
+
+
+class Pharmacy(models.Model):
+    name = models.CharField(max_length=150)
+    city = models.CharField(max_length=80, default="Lomé")
+    neighborhood = models.CharField(max_length=100, blank=True)
+    address = models.CharField(max_length=255, blank=True)
+    phone = models.CharField(max_length=30, blank=True)
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
+    is_on_duty = models.BooleanField(default=False)  # pharmacie de garde
+
+    class Meta:
+        verbose_name_plural = "pharmacies"
+
+    def __str__(self):
+        return f"{self.name} ({self.city})"
+
+
+class Medicine(models.Model):
+    name = models.CharField(max_length=150)           # ex : Doliprane
+    generic_name = models.CharField(max_length=150, blank=True)  # ex : Paracétamol
+    dosage = models.CharField(max_length=50, blank=True)         # ex : 500 mg
+    form = models.CharField(max_length=50, blank=True)           # comprimé, sirop...
+
+    def __str__(self):
+        return f"{self.name} {self.dosage}".strip()
+
+
+class Stock(models.Model):
+    pharmacy = models.ForeignKey(Pharmacy, on_delete=models.CASCADE, related_name="stocks")
+    medicine = models.ForeignKey(Medicine, on_delete=models.CASCADE, related_name="stocks")
+    quantity = models.PositiveIntegerField(default=0)
+    price_fcfa = models.PositiveIntegerField()
+    updated_at = models.DateTimeField(auto_now=True)  # fraîcheur de l'info
+
+    class Meta:
+        unique_together = ("pharmacy", "medicine")  # un seul stock par couple
+
+    def __str__(self):
+        return f"{self.medicine} @ {self.pharmacy} ({self.quantity})"

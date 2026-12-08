@@ -1,4 +1,5 @@
 from django.db import models
+from django.conf import settings
 
 
 class Pharmacy(models.Model):
@@ -10,6 +11,13 @@ class Pharmacy(models.Model):
     latitude = models.FloatField(null=True, blank=True)
     longitude = models.FloatField(null=True, blank=True)
     is_on_duty = models.BooleanField(default=False)  # pharmacie de garde
+    owner = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="pharmacy",
+    )  # compte qui gère cette pharmacie
 
     class Meta:
         verbose_name_plural = "pharmacies"

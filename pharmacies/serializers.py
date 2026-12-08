@@ -25,3 +25,11 @@ class StockSerializer(serializers.ModelSerializer):
 
     def get_in_stock(self, obj):
         return obj.quantity > 0
+
+class MyStockSerializer(serializers.ModelSerializer):
+    medicine_name = serializers.CharField(source="medicine.name", read_only=True)
+
+    class Meta:
+        model = Stock
+        fields = ["id", "medicine", "medicine_name", "quantity", "price_fcfa", "updated_at"]
+        read_only_fields = ["updated_at"]

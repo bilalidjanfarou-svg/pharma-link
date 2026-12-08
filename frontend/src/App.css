@@ -1,0 +1,23 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;600&display=swap");
+
+.page { max-width: 480px; margin: 0 auto; padding: 24px 20px; font-family: Manrope, sans-serif; color: #0F1F1A; }
+.logo, .title, .price { font-family: "Space Grotesk", sans-serif; }
+.logo { font-size: 20px; margin: 0 0 24px; }
+.title { font-size: 28px; line-height: 1.15; margin: 0 0 20px; }
+.search { display: flex; flex-direction: column; gap: 10px; }
+.search label { font-size: 13px; font-weight: 600; color: #4B5B55; }
+.search input { height: 52px; padding: 0 16px; border: 1.5px solid #0F1F1A; border-radius: 12px; font-size: 16px; font-family: inherit; }
+.search button { height: 52px; border: 0; border-radius: 12px; background: #0B7A55; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+.search button:disabled { opacity: .6; }
+.count { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 18px; margin: 24px 0 12px; }
+.error { color: #9B1C1C; margin-top: 16px; }
+.results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.card { padding: 16px; background: #fff; border: 1px solid #D9E1DD; border-radius: 14px; display: flex; flex-direction: column; gap: 8px; }
+.card-top, .card-mid { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.price { font-weight: 700; font-size: 20px; }
+.muted { color: #4B5B55; font-size: 13px; }
+.small { font-size: 12px; }
+.badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+.badge.ok { background: #E3F1EA; color: #07553B; }
+.badge.low { background: #FBEBD3; color: #7A3E00; }
+.call { display: inline-block; text-align: center; padding: 12px; border: 1px solid #C5D0CB; border-radius: 10px; color: #0F1F1A; font-weight: 600; text-decoration: none; }

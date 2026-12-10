@@ -28,7 +28,7 @@ class StockViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = StockSerializer
     filterset_fields = ["pharmacy__city", "pharmacy__neighborhood", "pharmacy__is_on_duty"]
     search_fields = ["medicine__name", "medicine__generic_name"]
-
+    ordering_fields = ["price_fcfa", "updated_at"]
 
 class MyStockViewSet(viewsets.ModelViewSet):
     """Gestion du stock par la pharmacie connectée (uniquement le sien)."""

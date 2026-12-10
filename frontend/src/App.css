@@ -33,3 +33,6 @@
 .btn.ghost { background: #fff; color: #9B1C1C; border: 1px solid #C5D0CB; }
 .success { color: #07553B; margin-top: 16px; }
 .subtitle { font-family: "Space Grotesk", sans-serif; font-size: 20px; margin: 28px 0 12px; }
+.chips { display: flex; gap: 8px; margin-top: 16px; }
+.chip { height: 36px; padding: 0 14px; border: 1px solid #C5D0CB; border-radius: 18px; background: #fff; color: #0F1F1A; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; }
+.chip.active { background: #0F1F1A; border-color: #0F1F1A; color: #fff; }

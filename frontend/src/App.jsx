@@ -1,91 +1,45 @@
 import { useState } from "react";
-import api from "./api";
+import Search from "./pages/Search";
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
 import "./App.css";
 
 export default function App() {
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState([]);
-  const [searched, setSearched] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [view, setView] = useState("search");
+  const [loggedIn, setLoggedIn] = useState(!!localStorage.getItem("token"));
 
-  async function handleSearch(e) {
-    e.preventDefault();
-    if (!query.trim()) return;
-    setLoading(true);
-    setError("");
-    try {
-      const { data } = await api.get("/stocks/", { params: { search: query } });
-      setResults(data);
-      setSearched(true);
-    } catch {
-      setError("Impossible de contacter le serveur. Vérifiez que le backend est lancé.");
-    } finally {
-      setLoading(false);
-    }
+  function handleLogin() {
+    setLoggedIn(true);
+    setView("dashboard");
+  }
+
+  function handleLogout() {
+    localStorage.removeItem("token");
+    setLoggedIn(false);
+    setView("search");
   }
 
   return (
     <main className="page">
-      <h1 className="logo">Pharma-Link</h1>
-      <h2 className="title">Votre médicament est en stock près de chez vous.</h2>
+      <header className="topbar">
+        <h1 className="logo">Pharma-Link</h1>
+        {loggedIn ? (
+          <div className="topbar-actions">
+            <button className="link" onClick={() => setView(view === "dashboard" ? "search" : "dashboard")}>
+              {view === "dashboard" ? "Recherche" : "Mon stock"}
+            </button>
+            <button className="link" onClick={handleLogout}>Déconnexion</button>
+          </div>
+        ) : (
+          <button className="link" onClick={() => setView(view === "login" ? "search" : "login")}>
+            {view === "login" ? "Recherche" : "Espace pharmacie"}
+          </button>
+        )}
+      </header>
 
-      <form onSubmit={handleSearch} className="search">
-        <label htmlFor="q">Nom du médicament</label>
-        <input
-          id="q"
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Ex. paracétamol 500 mg"
-        />
-        <button type="submit" disabled={loading}>
-          {loading ? "Recherche..." : "Rechercher"}
-        </button>
-      </form>
-
-      {error && <p className="error">{error}</p>}
-
-      {searched && !error && (
-        <p className="count">
-          {results.length} pharmacie(s) ont ce produit
-        </p>
-      )}
-
-      <ul className="results">
-        {results.map((s) => (
-          <li key={s.id} className="card">
-            <div className="card-top">
-              <div>
-                <strong>{s.pharmacy.name}</strong>
-                <div className="muted">
-                  {s.pharmacy.neighborhood || s.pharmacy.city}
-                  {s.pharmacy.is_on_duty && " · De garde"}
-                </div>
-              </div>
-              <span className={s.quantity < 5 ? "badge low" : "badge ok"}>
-                {s.quantity < 5 ? "Stock faible" : "En stock"}
-              </span>
-            </div>
-            <div className="card-mid">
-              <span className="price">
-                {Number(s.price_fcfa).toLocaleString("fr-FR")} FCFA
-              </span>
-              <span className="muted small">
-                Mis à jour le {new Date(s.updated_at).toLocaleString("fr-FR")}
-              </span>
-            </div>
-            <div className="muted">
-              {s.medicine.name} {s.medicine.dosage}
-            </div>
-            {s.pharmacy.phone && (
-              <a className="call" href={`tel:${s.pharmacy.phone}`}>
-                Appeler
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
+      {view === "search" && <Search />}
+      {view === "login" && !loggedIn && <Login onLogin={handleLogin} />}
+      {view === "dashboard" && loggedIn && <Dashboard onLogout={handleLogout} />}
     </main>
   );
 }

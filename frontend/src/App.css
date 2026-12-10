@@ -21,3 +21,15 @@
 .badge.ok { background: #E3F1EA; color: #07553B; }
 .badge.low { background: #FBEBD3; color: #7A3E00; }
 .call { display: inline-block; text-align: center; padding: 12px; border: 1px solid #C5D0CB; border-radius: 10px; color: #0F1F1A; font-weight: 600; text-decoration: none; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.topbar .logo { margin: 0; }
+.topbar-actions { display: flex; gap: 16px; }
+.link { background: none; border: 0; padding: 8px 0; color: #0B7A55; font-weight: 600; font-size: 14px; font-family: inherit; cursor: pointer; }
+.form { display: flex; flex-direction: column; gap: 12px; }
+.form label, .row label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #4B5B55; flex: 1; }
+.form input, .form select, .row input { height: 48px; padding: 0 12px; border: 1.5px solid #0F1F1A; border-radius: 12px; font-size: 16px; font-family: inherit; background: #fff; }
+.row { display: flex; gap: 10px; }
+.btn { height: 46px; padding: 0 18px; border: 0; border-radius: 12px; background: #0B7A55; color: #fff; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; flex: 1; }
+.btn.ghost { background: #fff; color: #9B1C1C; border: 1px solid #C5D0CB; }
+.success { color: #07553B; margin-top: 16px; }
+.subtitle { font-family: "Space Grotesk", sans-serif; font-size: 20px; margin: 28px 0 12px; }

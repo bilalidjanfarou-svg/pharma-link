@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../api";
+import Reservations from "../components/Reservations";
 
 function StockRow({ stock, onSave, onDelete }) {
   const [quantity, setQuantity] = useState(stock.quantity);
@@ -101,6 +102,7 @@ export default function Dashboard({ onLogout }) {
   return (
     <section>
       <h2 className="title">Mon stock</h2>
+       <Reservations onChange={load} />
 
       <form onSubmit={handleAdd} className="form">
         <label>

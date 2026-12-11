@@ -48,3 +48,23 @@ class Stock(models.Model):
 
     def __str__(self):
         return f"{self.medicine} @ {self.pharmacy} ({self.quantity})"
+
+class Reservation(models.Model):
+    STATUS_CHOICES = [
+        ("pending", "En attente"),
+        ("confirmed", "Confirmée"),
+        ("cancelled", "Annulée"),
+    ]
+
+    stock = models.ForeignKey(Stock, on_delete=models.CASCADE, related_name="reservations")
+    customer_name = models.CharField(max_length=100)
+    customer_phone = models.CharField(max_length=30)
+    quantity = models.PositiveIntegerField(default=1)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="pending")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.customer_name} → {self.stock} ({self.get_status_display()})"

@@ -36,3 +36,4 @@
 .chips { display: flex; gap: 8px; margin-top: 16px; }
 .chip { height: 36px; padding: 0 14px; border: 1px solid #C5D0CB; border-radius: 18px; background: #fff; color: #0F1F1A; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; }
 .chip.active { background: #0F1F1A; border-color: #0F1F1A; color: #fff; }
+.badge.off { background: #ECEFEE; color: #4B5B55; }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import api from "../api";
+import ReserveForm from "../components/ReserveForm";
 
 const FILTERS = [
   { id: "all", label: "Tous" },
@@ -14,6 +15,7 @@ export default function Search() {
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [reservingId, setReservingId] = useState(null);
 
   async function runSearch(activeFilter) {
     if (!query.trim()) return;
@@ -114,6 +116,13 @@ export default function Search() {
                 Appeler
               </a>
             )}
+            <button
+              className="btn"
+              onClick={() => setReservingId(reservingId === s.id ? null : s.id)}
+            >
+              {reservingId === s.id ? "Fermer" : "Réserver"}
+            </button>
+            {reservingId === s.id && <ReserveForm stock={s} />}
           </li>
         ))}
       </ul>

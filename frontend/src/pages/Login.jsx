@@ -14,6 +14,7 @@ export default function Login({ onLogin }) {
     try {
       const { data } = await api.post("/login/", { username, password });
       localStorage.setItem("token", data.token);
+      localStorage.setItem("username", username.trim());
       onLogin();
     } catch {
       setError("Nom d'utilisateur ou mot de passe incorrect.");

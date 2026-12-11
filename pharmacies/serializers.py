@@ -63,8 +63,8 @@ class MyPharmacySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Pharmacy
-        fields = ["id", "name", "region", "city", "neighborhood", "phone", "is_on_duty"]
-        read_only_fields = ["name", "region", "city"]
+        fields = ["id", "name", "region", "city", "neighborhood", "phone", "is_on_duty", "duty_until"]
+        read_only_fields = ["name", "region", "city", "duty_until"]
 
 
 

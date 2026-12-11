@@ -17,8 +17,15 @@ from .serializers import (
     MyPharmacySerializer,
 )
 
+class ExpireDutyMixin:
+    """Désactive les gardes dont la date de fin est dépassée, avant de traiter la requête."""
 
-class PharmacyViewSet(viewsets.ReadOnlyModelViewSet):
+    def initial(self, request, *args, **kwargs):
+        Pharmacy.objects.filter(is_on_duty=True, duty_until__lt=timezone.now()).update(is_on_duty=False)
+        return super().initial(request, *args, **kwargs)
+
+
+class PharmacyViewSet(ExpireDutyMixin, viewsets.ReadOnlyModelViewSet):
     queryset = Pharmacy.objects.all()
     serializer_class = PharmacySerializer
     filterset_fields = ["region", "city", "neighborhood", "is_on_duty"]
@@ -31,7 +38,7 @@ class MedicineViewSet(viewsets.ModelViewSet):
     search_fields = ["name", "generic_name"]
 
 
-class StockViewSet(viewsets.ReadOnlyModelViewSet):
+class StockViewSet(ExpireDutyMixin, viewsets.ReadOnlyModelViewSet):
     """Recherche publique : uniquement les produits en stock."""
     queryset = Stock.objects.select_related("pharmacy", "medicine").filter(quantity__gt=0)
     serializer_class = StockSerializer
@@ -173,7 +180,7 @@ class AnalyticsView(APIView):
             "top_reserved": top_reserved,
         })
 
-class MyPharmacyView(generics.RetrieveUpdateAPIView):
+class MyPharmacyView(ExpireDutyMixin, generics.RetrieveUpdateAPIView):
     """Profil de la pharmacie connectée (lecture et modification limitée)."""
     serializer_class = MyPharmacySerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -184,3 +191,10 @@ class MyPharmacyView(generics.RetrieveUpdateAPIView):
         if pharmacy is None:
             raise PermissionDenied("Aucune pharmacie n'est associée à ce compte.")
         return pharmacy
+
+    def perform_update(self, serializer):
+        if "is_on_duty" in serializer.validated_data:
+            on_duty = serializer.validated_data["is_on_duty"]
+            serializer.save(duty_until=timezone.now() + timedelta(days=7) if on_duty else None)
+        else:
+            serializer.save()

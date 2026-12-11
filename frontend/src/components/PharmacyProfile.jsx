@@ -56,6 +56,12 @@ export default function PharmacyProfile() {
         <span>Pharmacie de garde cette semaine</span>
       </label>
 
+      {pharmacy.is_on_duty && pharmacy.duty_until && (
+        <p className="muted small">
+          Garde active jusqu'au {new Date(pharmacy.duty_until).toLocaleDateString("fr-FR")}.
+        </p>
+      )}
+
       <div className="row">
         <label>
           Téléphone

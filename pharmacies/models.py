@@ -19,6 +19,7 @@ class Pharmacy(models.Model):
     latitude = models.FloatField(null=True, blank=True)
     longitude = models.FloatField(null=True, blank=True)
     is_on_duty = models.BooleanField(default=False)  # pharmacie de garde
+    duty_until = models.DateTimeField(null=True, blank=True)  # fin de la garde en cours
     owner = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         null=True,

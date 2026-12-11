@@ -1,8 +1,11 @@
 import random
 
 from django.core.management.base import BaseCommand
+from datetime import timedelta
 
-from pharmacies.models import Pharmacy, Medicine, Stock
+from django.utils import timezone
+
+from pharmacies.models import Pharmacy, Medicine, Stock, Reservation
 
 # région -> ville -> quartiers
 LOCATIONS = {
@@ -111,6 +114,24 @@ class Command(BaseCommand):
                                 "price_fcfa": price,
                             },
                         )
+
+    # Réservations de démonstration (30 derniers jours)
+        Reservation.objects.filter(customer_name__startswith="Démo ").delete()
+        now = timezone.now()
+        available = list(Stock.objects.filter(quantity__gt=0))
+        for i in range(160):
+            stock = rng.choice(available)
+            reservation = Reservation.objects.create(
+                stock=stock,
+                customer_name=f"Démo {i + 1}",
+                customer_phone="00 00 00 00",
+                quantity=rng.randint(1, min(3, stock.quantity)),
+                status=rng.choices(["pending", "confirmed", "cancelled"], weights=[25, 60, 15])[0],
+            )
+            days_ago = int(rng.triangular(0, 29, 5))
+            Reservation.objects.filter(pk=reservation.pk).update(
+                created_at=now - timedelta(days=days_ago, hours=rng.randint(0, 23))
+            )
 
         self.stdout.write(self.style.SUCCESS(
             f"{pharmacy_count} pharmacies et {len(medicines)} médicaments de démonstration prêts."

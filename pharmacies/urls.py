@@ -8,6 +8,7 @@ from .views import (
     MyStockViewSet,
     ReservationCreateView,
     MyReservationViewSet,
+    AnalyticsView,
 )
 
 router = DefaultRouter()
@@ -20,4 +21,5 @@ router.register("my-reservations", MyReservationViewSet, basename="my-reservatio
 urlpatterns = router.urls + [
     path("login/", obtain_auth_token),
     path("reservations/", ReservationCreateView.as_view()),
+    path("analytics/", AnalyticsView.as_view()),
 ]

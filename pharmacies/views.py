@@ -1,3 +1,9 @@
+from datetime import timedelta
+from django.db.models import Count, Sum, Avg, Q, F
+from django.db.models.functions import TruncDate
+from django.utils import timezone
+from rest_framework.response import Response
+from rest_framework.views import APIView
 from rest_framework import viewsets, permissions, generics
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from .models import Pharmacy, Medicine, Stock, Reservation
@@ -78,3 +84,90 @@ class MyReservationViewSet(viewsets.ModelViewSet):
             stock.quantity -= reservation.quantity
             stock.save()
         serializer.save()
+
+class AnalyticsView(APIView):
+    """Statistiques globales (publiques, sans aucune donnée personnelle)."""
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        status_names = dict(Reservation.STATUS_CHOICES)
+
+        # Stocks et pharmacies par région
+        stock_rows = Stock.objects.values("pharmacy__region").annotate(
+            ok=Count("id", filter=Q(quantity__gte=5)),
+            low=Count("id", filter=Q(quantity__gt=0, quantity__lt=5)),
+            out=Count("id", filter=Q(quantity=0)),
+        )
+        stock_by_region = {r["pharmacy__region"]: r for r in stock_rows}
+        pharmacies_by_region = {
+            r["region"]: r["n"]
+            for r in Pharmacy.objects.values("region").annotate(n=Count("id"))
+        }
+        by_region = []
+        for code, name in Pharmacy.REGION_CHOICES:
+            row = stock_by_region.get(code, {})
+            by_region.append({
+                "region": name,
+                "pharmacies": pharmacies_by_region.get(code, 0),
+                "ok": row.get("ok", 0),
+                "low": row.get("low", 0),
+                "out": row.get("out", 0),
+            })
+
+        # Médicaments les plus disponibles et leur prix moyen
+        top_medicines = [
+            {"medicine": r["medicine__name"], "pharmacies": r["n"], "avg_price": round(r["avg"])}
+            for r in Stock.objects.filter(quantity__gt=0)
+            .values("medicine__name")
+            .annotate(n=Count("pharmacy", distinct=True), avg=Avg("price_fcfa"))
+            .order_by("-n", "medicine__name")[:8]
+        ]
+
+        # Réservations
+        reservations = Reservation.objects.all()
+        by_status = [
+            {"status": status_names[r["status"]], "count": r["n"]}
+            for r in reservations.values("status").annotate(n=Count("id"))
+        ]
+
+        today = timezone.localdate()
+        start = today - timedelta(days=29)
+        per_day = {
+            r["day"]: r["n"]
+            for r in reservations.filter(created_at__date__gte=start)
+            .annotate(day=TruncDate("created_at"))
+            .values("day")
+            .annotate(n=Count("id"))
+        }
+        by_day = []
+        for i in range(30):
+            d = start + timedelta(days=i)
+            by_day.append({"day": d.strftime("%d/%m"), "count": per_day.get(d, 0)})
+
+        top_reserved = [
+            {"medicine": r["stock__medicine__name"], "quantity": r["total"]}
+            for r in reservations.values("stock__medicine__name")
+            .annotate(total=Sum("quantity"))
+            .order_by("-total")[:6]
+        ]
+
+        confirmed_value = reservations.filter(status="confirmed").aggregate(
+            total=Sum(F("quantity") * F("stock__price_fcfa"))
+        )["total"] or 0
+
+        return Response({
+            "kpis": {
+                "pharmacies": Pharmacy.objects.count(),
+                "cities": Pharmacy.objects.values("city").distinct().count(),
+                "medicines": Medicine.objects.count(),
+                "available": Stock.objects.filter(quantity__gt=0).count(),
+                "reservations": reservations.count(),
+                "confirmed_value": confirmed_value,
+            },
+            "by_region": by_region,
+            "top_medicines": top_medicines,
+            "reservations_by_status": by_status,
+            "reservations_by_day": by_day,
+            "top_reserved": top_reserved,
+        })

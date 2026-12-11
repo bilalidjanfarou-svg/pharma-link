@@ -65,3 +65,28 @@ input::placeholder { color: #7A8A84; }
 .btn { flex: 1; height: 46px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--green-2); color: #fff; font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; }
 .btn:disabled { opacity: .6; }
 .btn.ghost { background: #fff; color: #9B1C1C; border: 1px solid #C5D0CB; }
+.page.wide { max-width: 980px; }
+.topbar { flex-wrap: wrap; gap: 8px; }
+.topbar-actions { flex-wrap: wrap; gap: 4px 16px; }
+.link.current { border-bottom: 2px solid var(--green-2); }
+
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 8px 0 16px; }
+.kpi { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.kpi.dark { background: var(--green); border-color: var(--green); color: #fff; }
+.kpi-value { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 28px; }
+.kpi-label { margin-top: 4px; font-size: 13px; color: var(--muted); }
+.kpi.dark .kpi-label { color: #CFE6DC; }
+
+.charts { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.chart-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.chart-title { font-family: "Space Grotesk", sans-serif; font-size: 16px; margin: 0 0 12px; }
+.chart-body { height: 280px; }
+.note { margin-top: 20px; }
+
+@media (min-width: 700px) {
+  .kpis { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 800px) {
+  .charts { grid-template-columns: 1fr 1fr; }
+  .chart-card.span { grid-column: 1 / -1; }
+}

@@ -137,7 +137,9 @@ export default function Search() {
           </button>
         </div>
       </div>
-
+      <p className="muted small demo-note">
+        Stocks et prix : données de démonstration, à confirmer auprès de la pharmacie.
+      </p>
       {error && <p className="error">{error}</p>}
 
       {!searched && !error && (
@@ -177,7 +179,7 @@ export default function Search() {
             </div>
             <div className="card-actions">
               {s.pharmacy.phone && (
-                <a className="call" href={`tel:${s.pharmacy.phone}`}>Appeler</a>
+                <a className="call" href={`tel:${s.pharmacy.phone.replace(/\s/g, "")}`}>Appeler</a>
               )}
               <button
                 className="btn"

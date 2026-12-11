@@ -178,7 +178,7 @@ export default function Analytics() {
       </div>
 
       <p className="muted small note">
-        Données de démonstration : pharmacies, stocks et réservations sont fictifs.
+        Liste des pharmacies réelle. Stocks, prix et réservations : données de démonstration.
       </p>
     </section>
   );

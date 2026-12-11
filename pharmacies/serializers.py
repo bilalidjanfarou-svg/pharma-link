@@ -57,3 +57,26 @@ class MyReservationSerializer(serializers.ModelSerializer):
         model = Reservation
         fields = ["id", "medicine_name", "customer_name", "customer_phone", "quantity", "status", "created_at"]
         read_only_fields = ["customer_name", "customer_phone", "quantity", "created_at"]
+
+class MyPharmacySerializer(serializers.ModelSerializer):
+    """La pharmacie connectée ne peut modifier que sa garde, son téléphone et sa localisation."""
+
+    class Meta:
+        model = Pharmacy
+        fields = ["id", "name", "region", "city", "neighborhood", "phone", "is_on_duty"]
+        read_only_fields = ["name", "region", "city"]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

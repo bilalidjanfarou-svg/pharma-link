@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../api";
 import Reservations from "../components/Reservations";
+import PharmacyProfile from "../components/PharmacyProfile";
 
 function StockRow({ stock, onSave, onDelete }) {
   const [quantity, setQuantity] = useState(stock.quantity);
@@ -103,6 +104,7 @@ export default function Dashboard({ onLogout }) {
     <section>
       <h2 className="title">Mon stock</h2>
        <Reservations onChange={load} />
+       <PharmacyProfile />
 
       <form onSubmit={handleAdd} className="form">
         <label>

@@ -91,7 +91,9 @@ input::placeholder { color: #7A8A84; }
   .chart-card.span { grid-column: 1 / -1; }
 }
 .demo-note { margin: 16px 0 0; }
-
+.profile { margin-bottom: 8px; }
+.switch { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.switch input { width: 22px; height: 22px; accent-color: var(--green-2); }
 
 
 

@@ -14,6 +14,7 @@ from .serializers import (
     MyStockSerializer,
     ReservationCreateSerializer,
     MyReservationSerializer,
+    MyPharmacySerializer,
 )
 
 
@@ -171,3 +172,15 @@ class AnalyticsView(APIView):
             "reservations_by_day": by_day,
             "top_reserved": top_reserved,
         })
+
+class MyPharmacyView(generics.RetrieveUpdateAPIView):
+    """Profil de la pharmacie connectée (lecture et modification limitée)."""
+    serializer_class = MyPharmacySerializer
+    permission_classes = [permissions.IsAuthenticated]
+    http_method_names = ["get", "patch", "head", "options"]
+
+    def get_object(self):
+        pharmacy = getattr(self.request.user, "pharmacy", None)
+        if pharmacy is None:
+            raise PermissionDenied("Aucune pharmacie n'est associée à ce compte.")
+        return pharmacy

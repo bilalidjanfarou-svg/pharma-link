@@ -3,7 +3,15 @@ from django.conf import settings
 
 
 class Pharmacy(models.Model):
+    REGION_CHOICES = [
+        ("savanes", "Savanes"),
+        ("kara", "Kara"),
+        ("centrale", "Centrale"),
+        ("plateaux", "Plateaux"),
+        ("maritime", "Maritime"),
+    ]
     name = models.CharField(max_length=150)
+    region = models.CharField(max_length=20, choices=REGION_CHOICES, default="maritime")
     city = models.CharField(max_length=80, default="Lomé")
     neighborhood = models.CharField(max_length=100, blank=True)
     address = models.CharField(max_length=255, blank=True)

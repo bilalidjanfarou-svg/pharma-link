@@ -14,7 +14,7 @@ from .serializers import (
 class PharmacyViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Pharmacy.objects.all()
     serializer_class = PharmacySerializer
-    filterset_fields = ["city", "neighborhood", "is_on_duty"]
+    filterset_fields = ["region", "city", "neighborhood", "is_on_duty"]
     search_fields = ["name", "address"]
 
 
@@ -28,7 +28,7 @@ class StockViewSet(viewsets.ReadOnlyModelViewSet):
     """Recherche publique : uniquement les produits en stock."""
     queryset = Stock.objects.select_related("pharmacy", "medicine").filter(quantity__gt=0)
     serializer_class = StockSerializer
-    filterset_fields = ["pharmacy__city", "pharmacy__neighborhood", "pharmacy__is_on_duty"]
+    filterset_fields = ["pharmacy__region", "pharmacy__city", "pharmacy__neighborhood", "pharmacy__is_on_duty"]
     search_fields = ["medicine__name", "medicine__generic_name"]
     ordering_fields = ["price_fcfa", "updated_at"]
 

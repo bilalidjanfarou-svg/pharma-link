@@ -3,7 +3,7 @@ import api from "../api";
 import { REGIONS } from "../regions";
 import ReserveForm from "../components/ReserveForm";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 12;
 
 export default function Search() {
   const [query, setQuery] = useState("");
@@ -65,139 +65,153 @@ export default function Search() {
   }
 
   return (
-    <section>
-      <div className="hero">
-        <h2 className="title">Trouvez votre médicament en quelques secondes.</h2>
-        <p className="hero-sub">Les pharmacies des 5 régions du Togo, en direct.</p>
-        <form onSubmit={handleSubmit} className="search-row">
-          <input
-            type="text"
-            aria-label="Nom du médicament"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Ex. paracétamol, amoxicilline..."
-          />
-          <button type="submit" disabled={loading}>
-            {loading ? "..." : "Chercher"}
-          </button>
-        </form>
-      </div>
-
-      <div className="filters">
-        <div className="filter-label">Région</div>
-        <div className="chips">
-          <button
-            type="button"
-            className={region === "" ? "chip active" : "chip"}
-            onClick={() => chooseRegion("")}
-          >
-            Tout le Togo
-          </button>
-          {REGIONS.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              className={region === r.id ? "chip active" : "chip"}
-              onClick={() => chooseRegion(r.id)}
-            >
-              {r.name}
+    <>
+      <section className="hero">
+        <div className="container hero-inner">
+          <p className="eyebrow">Annuaire des pharmacies du Togo</p>
+          <h2 className="hero-title">Trouvez votre médicament en quelques secondes.</h2>
+          <p className="hero-sub">
+            Cherchez un médicament, choisissez votre région, et voyez quelles pharmacies
+            l'ont en stock, à quel prix.
+          </p>
+          <form onSubmit={handleSubmit} className="search-row">
+            <input
+              type="text"
+              aria-label="Nom du médicament"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Ex. paracétamol, amoxicilline..."
+            />
+            <button type="submit" disabled={loading}>
+              {loading ? "..." : "Chercher"}
             </button>
-          ))}
+          </form>
         </div>
+      </section>
 
-        {region && (
-          <>
-            <div className="filter-label">Ville</div>
-            <select className="select" value={city} onChange={(e) => setCity(e.target.value)}>
-              <option value="">Toutes les villes</option>
-              {cities.map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
-          </>
-        )}
-
-        <div className="filter-label">Options</div>
-        <div className="chips">
-          <button
-            type="button"
-            className={duty ? "chip active" : "chip"}
-            aria-pressed={duty}
-            onClick={() => setDuty(!duty)}
-          >
-            De garde
-          </button>
-          <button
-            type="button"
-            className={cheap ? "chip active" : "chip"}
-            aria-pressed={cheap}
-            onClick={() => setCheap(!cheap)}
-          >
-            Moins cher
-          </button>
-        </div>
-      </div>
-      <p className="muted small demo-note">
-        Stocks et prix : données de démonstration, à confirmer auprès de la pharmacie.
-      </p>
-      {error && <p className="error">{error}</p>}
-
-      {!searched && !error && (
-        <p className="hint">Tapez un médicament ou choisissez une région pour commencer.</p>
-      )}
-
-      {searched && !error && (
-        <p className="count">{results.length} résultat(s)</p>
-      )}
-
-      <ul className="results">
-        {results.slice(0, visible).map((s) => (
-          <li key={s.id} className="card">
-            <div className="card-top">
-              <div>
-                <strong>{s.pharmacy.name}</strong>
-                <div className="muted">
-                  {s.pharmacy.city}
-                  {s.pharmacy.neighborhood && ` · ${s.pharmacy.neighborhood}`}
-                  {s.pharmacy.is_on_duty && " · De garde"}
-                </div>
-              </div>
-              <span className={s.quantity < 5 ? "badge low" : "badge ok"}>
-                {s.quantity < 5 ? "Stock faible" : "En stock"}
-              </span>
-            </div>
-            <div className="muted">
-              {s.medicine.name} {s.medicine.dosage}
-            </div>
-            <div className="card-mid">
-              <span className="price">
-                {Number(s.price_fcfa).toLocaleString("fr-FR")} FCFA
-              </span>
-              <span className="muted small">
-                Mis à jour le {new Date(s.updated_at).toLocaleDateString("fr-FR")}
-              </span>
-            </div>
-            <div className="card-actions">
-              {s.pharmacy.phone && (
-                <a className="call" href={`tel:${s.pharmacy.phone.replace(/\s/g, "")}`}>Appeler</a>
-              )}
+      <div className="container section">
+        <div className="filters">
+          <div className="filter-group">
+            <div className="filter-label">Région</div>
+            <div className="chips">
               <button
-                className="btn"
-                onClick={() => setReservingId(reservingId === s.id ? null : s.id)}
+                type="button"
+                className={region === "" ? "chip active" : "chip"}
+                onClick={() => chooseRegion("")}
               >
-                {reservingId === s.id ? "Fermer" : "Réserver"}
+                Tout le Togo
+              </button>
+              {REGIONS.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  className={region === r.id ? "chip active" : "chip"}
+                  onClick={() => chooseRegion(r.id)}
+                >
+                  {r.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {region && (
+            <div className="filter-group">
+              <div className="filter-label">Ville</div>
+              <select className="select" value={city} onChange={(e) => setCity(e.target.value)}>
+                <option value="">Toutes les villes</option>
+                {cities.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div className="filter-group">
+            <div className="filter-label">Options</div>
+            <div className="chips">
+              <button
+                type="button"
+                className={duty ? "chip active" : "chip"}
+                aria-pressed={duty}
+                onClick={() => setDuty(!duty)}
+              >
+                De garde
+              </button>
+              <button
+                type="button"
+                className={cheap ? "chip active" : "chip"}
+                aria-pressed={cheap}
+                onClick={() => setCheap(!cheap)}
+              >
+                Moins cher
               </button>
             </div>
-            {reservingId === s.id && <ReserveForm stock={s} />}
-          </li>
-        ))}
-      </ul>
+          </div>
+        </div>
 
-      {results.length > visible && (
-        <button className="more" onClick={() => setVisible(visible + PAGE_SIZE)}>
-          Voir plus de résultats
-        </button>
-      )}
-    </section>
+        <p className="muted small demo-note">
+          Stocks et prix : données de démonstration, à confirmer auprès de la pharmacie.
+        </p>
+
+        {error && <p className="error">{error}</p>}
+
+        {!searched && !error && (
+          <p className="hint">Tapez un médicament ou choisissez une région pour commencer.</p>
+        )}
+
+        {searched && !error && <p className="count">{results.length} résultat(s)</p>}
+
+        <ul className="results">
+          {results.slice(0, visible).map((s) => (
+            <li key={s.id} className="card">
+              <div className="card-top">
+                <div>
+                  <strong>{s.pharmacy.name}</strong>
+                  <div className="muted">
+                    {s.pharmacy.city}
+                    {s.pharmacy.neighborhood && ` · ${s.pharmacy.neighborhood}`}
+                    {s.pharmacy.is_on_duty && " · De garde"}
+                  </div>
+                </div>
+                <span className={s.quantity < 5 ? "badge low" : "badge ok"}>
+                  {s.quantity < 5 ? "Stock faible" : "En stock"}
+                </span>
+              </div>
+              <div className="muted">
+                {s.medicine.name} {s.medicine.dosage}
+              </div>
+              <div className="card-mid">
+                <span className="price">
+                  {Number(s.price_fcfa).toLocaleString("fr-FR")} FCFA
+                </span>
+                <span className="muted small">
+                  Mis à jour le {new Date(s.updated_at).toLocaleDateString("fr-FR")}
+                </span>
+              </div>
+              <div className="card-actions">
+                {s.pharmacy.phone && (
+                  <a className="call" href={`tel:${s.pharmacy.phone.replace(/\s/g, "")}`}>
+                    Appeler
+                  </a>
+                )}
+                <button
+                  className="btn"
+                  onClick={() => setReservingId(reservingId === s.id ? null : s.id)}
+                >
+                  {reservingId === s.id ? "Fermer" : "Réserver"}
+                </button>
+              </div>
+              {reservingId === s.id && <ReserveForm stock={s} />}
+            </li>
+          ))}
+        </ul>
+
+        {results.length > visible && (
+          <button className="more" onClick={() => setVisible(visible + PAGE_SIZE)}>
+            Voir plus de résultats
+          </button>
+        )}
+      </div>
+    </>
   );
 }

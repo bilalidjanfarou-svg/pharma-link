@@ -3,7 +3,6 @@ import Search from "./pages/Search";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Analytics from "./pages/Analytics";
-import Banner from "./components/Banner";
 import Footer from "./components/Footer";
 import "./App.css";
 
@@ -34,33 +33,64 @@ export default function App() {
   const cls = (name) => (view === name ? "link current" : "link");
 
   return (
-    <main className={view === "analytics" ? "page wide" : "page"}>
-      <Banner username={loggedIn ? username : ""} />
-
-      <header className="topbar">
-        <h1 className="logo">Pharma-Link</h1>
-        <nav className="topbar-actions">
-          <button className={cls("search")} onClick={() => go("search")}>Recherche</button>
-          <button className={cls("analytics")} onClick={() => go("analytics")}>Analyses</button>
-          {loggedIn ? (
-            <>
-              <button className={cls("dashboard")} onClick={() => go("dashboard")}>Mon stock</button>
-              <button className="link" onClick={handleLogout}>Déconnexion</button>
-            </>
-          ) : (
-            <button className={cls("login")} onClick={() => go("login")}>Espace pharmacie</button>
+    <div className="app">
+      <div className="infobar">
+        <div className="container infobar-inner">
+          <div className="infobar-text">
+            <span>Annuaire des pharmacies des 5 régions du Togo</span>
+            <span>Stocks et prix indicatifs</span>
+          </div>
+          {loggedIn && username && (
+            <div className="infobar-user">
+              <span className="avatar">{username.charAt(0).toUpperCase()}</span>
+              <span>{username}</span>
+            </div>
           )}
-        </nav>
-      </header>
-
-      <div className="content">
-        {view === "search" && <Search />}
-        {view === "analytics" && <Analytics />}
-        {view === "login" && !loggedIn && <Login onLogin={handleLogin} />}
-        {view === "dashboard" && loggedIn && <Dashboard onLogout={handleLogout} />}
+        </div>
       </div>
 
+      <header className="navbar">
+        <div className="container navbar-inner">
+          <button className="brand" onClick={() => go("search")}>
+            <svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true">
+              <rect width="28" height="28" rx="8" fill="#0B7A55" />
+              <path d="M14 7v14M7 14h14" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+            </svg>
+            Pharma-Link
+          </button>
+
+          <nav className="nav-links">
+            <button className={cls("search")} onClick={() => go("search")}>Recherche</button>
+            <button className={cls("analytics")} onClick={() => go("analytics")}>Analyses</button>
+          </nav>
+
+          <div className="nav-cta">
+            {loggedIn ? (
+              <>
+                <button className="link" onClick={handleLogout}>Déconnexion</button>
+                <button className="cta" onClick={() => go("dashboard")}>Mon stock</button>
+              </>
+            ) : (
+              <button className="cta" onClick={() => go("login")}>Espace pharmacie</button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className="main">
+        {view === "search" && <Search />}
+        {view === "analytics" && (
+          <div className="container section"><Analytics /></div>
+        )}
+        {view === "login" && !loggedIn && (
+          <div className="container section narrow"><Login onLogin={handleLogin} /></div>
+        )}
+        {view === "dashboard" && loggedIn && (
+          <div className="container section"><Dashboard onLogout={handleLogout} /></div>
+        )}
+      </main>
+
       <Footer onNavigate={go} loggedIn={loggedIn} />
-    </main>
+    </div>
   );
 }

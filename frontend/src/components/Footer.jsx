@@ -1,9 +1,11 @@
+const REGIONS = ["Maritime", "Plateaux", "Centrale", "Kara", "Savanes"];
+
 export default function Footer({ onNavigate, loggedIn }) {
   const year = new Date().getFullYear();
 
   return (
     <footer className="footer">
-      <div className="footer-top">
+      <div className="container footer-grid">
         <div>
           <div className="footer-logo">Pharma-Link</div>
           <p className="footer-text">
@@ -11,17 +13,35 @@ export default function Footer({ onNavigate, loggedIn }) {
             5 régions du Togo.
           </p>
         </div>
-        <nav className="footer-links" aria-label="Liens du pied de page">
-          <button onClick={() => onNavigate("search")}>Recherche</button>
-          <button onClick={() => onNavigate("analytics")}>Analyses</button>
-          <button onClick={() => onNavigate(loggedIn ? "dashboard" : "login")}>
-            Espace pharmacie
-          </button>
+
+        <nav aria-label="Navigation du pied de page">
+          <h4>Navigation</h4>
+          <ul className="footer-list">
+            <li><button onClick={() => onNavigate("search")}>Recherche</button></li>
+            <li><button onClick={() => onNavigate("analytics")}>Analyses</button></li>
+            <li>
+              <button onClick={() => onNavigate(loggedIn ? "dashboard" : "login")}>
+                Espace pharmacie
+              </button>
+            </li>
+          </ul>
         </nav>
+
+        <div>
+          <h4>Régions couvertes</h4>
+          <ul className="footer-list">
+            {REGIONS.map((r) => (
+              <li key={r}><span>{r}</span></li>
+            ))}
+          </ul>
+        </div>
       </div>
+
       <div className="footer-bottom">
-        <span>© {year} Pharma-Link</span>
-        <span>Stocks et prix indicatifs : confirmez toujours auprès de la pharmacie.</span>
+        <div className="container footer-bottom-inner">
+          <span>© {year} Pharma-Link</span>
+          <span>Stocks et prix indicatifs : confirmez toujours auprès de la pharmacie.</span>
+        </div>
       </div>
     </footer>
   );

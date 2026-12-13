@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import Search from "./pages/Search";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
-import Analytics from "./pages/Analytics";
+const Analytics = lazy(() => import("./pages/Analytics"));
 import Footer from "./components/Footer";
 import "./App.css";
 
@@ -80,7 +80,11 @@ export default function App() {
       <main className="main">
         {view === "search" && <Search />}
         {view === "analytics" && (
-          <div className="container section"><Analytics /></div>
+          <div className="container section">
+            <Suspense fallback={<p className="hint">Chargement des analyses...</p>}>
+              <Analytics />
+            </Suspense>
+          </div>
         )}
         {view === "login" && !loggedIn && (
           <div className="container section narrow"><Login onLogin={handleLogin} /></div>

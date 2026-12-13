@@ -1,3 +1,6 @@
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_page
+from rest_framework.pagination import PageNumberPagination
 from datetime import timedelta
 from django.db.models import Count, Sum, Avg, Q, F
 from django.db.models.functions import TruncDate
@@ -24,6 +27,11 @@ class ExpireDutyMixin:
         Pharmacy.objects.filter(is_on_duty=True, duty_until__lt=timezone.now()).update(is_on_duty=False)
         return super().initial(request, *args, **kwargs)
 
+class StockPagination(PageNumberPagination):
+    page_size = 12
+    page_size_query_param = "page_size"
+    max_page_size = 50
+
 
 class PharmacyViewSet(ExpireDutyMixin, viewsets.ReadOnlyModelViewSet):
     queryset = Pharmacy.objects.all()
@@ -42,9 +50,11 @@ class StockViewSet(ExpireDutyMixin, viewsets.ReadOnlyModelViewSet):
     """Recherche publique : uniquement les produits en stock."""
     queryset = Stock.objects.select_related("pharmacy", "medicine").filter(quantity__gt=0)
     serializer_class = StockSerializer
+    pagination_class = StockPagination
     filterset_fields = ["pharmacy__region", "pharmacy__city", "pharmacy__neighborhood", "pharmacy__is_on_duty"]
     search_fields = ["medicine__name", "medicine__generic_name"]
-    ordering_fields = ["price_fcfa", "updated_at"]
+    ordering_fields = ["price_fcfa", "updated_at", "id"]
+    ordering = ["pharmacy__name", "id"]
 
 class MyStockViewSet(viewsets.ModelViewSet):
     """Gestion du stock par la pharmacie connectée (uniquement le sien)."""
@@ -92,7 +102,8 @@ class MyReservationViewSet(viewsets.ModelViewSet):
             stock.quantity -= reservation.quantity
             stock.save()
         serializer.save()
-
+        
+@method_decorator(cache_page(300), name="get")
 class AnalyticsView(APIView):
     """Statistiques globales (publiques, sans aucune donnée personnelle)."""
     permission_classes = [permissions.AllowAny]

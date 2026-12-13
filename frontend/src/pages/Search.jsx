@@ -3,8 +3,7 @@ import api from "../api";
 import { REGIONS } from "../regions";
 import { whatsappLink } from "../utils";
 import ReserveForm from "../components/ReserveForm";
-import HowItWorks from "../components/HowItWorks";
-import StatsStrip from "../components/StatsStrip";
+
 
 export default function Search() {
   const [query, setQuery] = useState("");
@@ -99,8 +98,6 @@ export default function Search() {
         </div>
       </section>
 
-      <StatsStrip />
-
       <div className="container section">
         <div className="filters">
           <div className="filter-group">
@@ -167,7 +164,9 @@ export default function Search() {
 
         {error && <p className="error">{error}</p>}
 
-        {!searched && !error && <HowItWorks />}
+        {!searched && !error && (
+          <p className="hint">Tapez un médicament ou choisissez une région pour commencer.</p>
+        )}
 
         {searched && !error && <p className="count">{total} résultat(s)</p>}
 

@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from "react";
 import Search from "./pages/Search";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
+import About from "./pages/About";
 const Analytics = lazy(() => import("./pages/Analytics"));
 import Footer from "./components/Footer";
 import "./App.css";
@@ -62,6 +63,7 @@ export default function App() {
           <nav className="nav-links">
             <button className={cls("search")} onClick={() => go("search")}>Recherche</button>
             <button className={cls("analytics")} onClick={() => go("analytics")}>Analyses</button>
+            <button className={cls("about")} onClick={() => go("about")}>À propos</button>
           </nav>
 
           <div className="nav-cta">
@@ -79,6 +81,7 @@ export default function App() {
 
       <main className="main">
         {view === "search" && <Search />}
+        {view === "about" && <About onNavigate={go} loggedIn={loggedIn} />}
         {view === "analytics" && (
           <div className="container section">
             <Suspense fallback={<p className="hint">Chargement des analyses...</p>}>

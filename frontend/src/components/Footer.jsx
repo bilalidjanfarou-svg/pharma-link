@@ -19,6 +19,7 @@ export default function Footer({ onNavigate, loggedIn }) {
           <ul className="footer-list">
             <li><button onClick={() => onNavigate("search")}>Recherche</button></li>
             <li><button onClick={() => onNavigate("analytics")}>Analyses</button></li>
+            <li><button onClick={() => onNavigate("about")}>À propos</button></li>
             <li>
               <button onClick={() => onNavigate(loggedIn ? "dashboard" : "login")}>
                 Espace pharmacie

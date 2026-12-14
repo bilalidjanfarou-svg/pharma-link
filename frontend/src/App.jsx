@@ -3,6 +3,7 @@ import Search from "./pages/Search";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import About from "./pages/About";
+import Legal from "./pages/Legal";
 const Analytics = lazy(() => import("./pages/Analytics"));
 import Footer from "./components/Footer";
 import "./App.css";
@@ -82,6 +83,9 @@ export default function App() {
       <main className="main">
         {view === "search" && <Search />}
         {view === "about" && <About onNavigate={go} loggedIn={loggedIn} />}
+        {view === "legal" && (
+          <div className="container section"><Legal /></div>
+        )}
         {view === "analytics" && (
           <div className="container section">
             <Suspense fallback={<p className="hint">Chargement des analyses...</p>}>

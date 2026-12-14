@@ -3,7 +3,7 @@ import api from "../api";
 import { REGIONS } from "../regions";
 import { whatsappLink } from "../utils";
 import ReserveForm from "../components/ReserveForm";
-
+import ReportForm from "../components/ReportForm";
 
 export default function Search() {
   const [query, setQuery] = useState("");
@@ -17,7 +17,7 @@ export default function Search() {
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [reservingId, setReservingId] = useState(null);
+  const [panel, setPanel] = useState(null); // { id, type: "reserve" | "report" }
 
   const cities = REGIONS.find((r) => r.id === region)?.cities ?? [];
 
@@ -54,7 +54,7 @@ export default function Search() {
       setSearched(false);
       return;
     }
-    setReservingId(null);
+    setPanel(null);
     fetchPage(1, true);
   }
 
@@ -71,6 +71,10 @@ export default function Search() {
   function chooseRegion(id) {
     setRegion(id);
     setCity("");
+  }
+
+  function togglePanel(id, type) {
+    setPanel(panel && panel.id === id && panel.type === type ? null : { id, type });
   }
 
   return (
@@ -172,20 +176,34 @@ export default function Search() {
 
         <ul className="results">
           {results.map((s) => {
+            const p = s.pharmacy;
             const wa = whatsappLink(
-              s.pharmacy.phone,
+              p.phone,
               `Bonjour, avez-vous ${s.medicine.name} ${s.medicine.dosage} en stock ?`
             );
+            const hours =
+              p.opening_time && p.closing_time
+                ? `${p.opening_time.slice(0, 5)} – ${p.closing_time.slice(0, 5)}`
+                : "";
+            const isOpen = panel && panel.id === s.id;
+
             return (
               <li key={s.id} className="card">
                 <div className="card-top">
                   <div>
-                    <strong>{s.pharmacy.name}</strong>
+                    <strong>{p.name}</strong>
                     <div className="muted">
-                      {s.pharmacy.city}
-                      {s.pharmacy.neighborhood && ` · ${s.pharmacy.neighborhood}`}
-                      {s.pharmacy.is_on_duty && " · De garde"}
+                      {p.city}
+                      {p.neighborhood && ` · ${p.neighborhood}`}
+                      {p.is_on_duty && " · De garde"}
                     </div>
+                    {(p.is_open_now !== null || hours) && (
+                      <div className="muted small">
+                        {p.is_open_now === true && <span className="open-now">Ouvert maintenant</span>}
+                        {p.is_open_now === false && <span className="closed-now">Fermé actuellement</span>}
+                        {hours && <span>{p.is_open_now !== null ? " · " : ""}{hours}</span>}
+                      </div>
+                    )}
                   </div>
                   <span className={s.quantity < 5 ? "badge low" : "badge ok"}>
                     {s.quantity < 5 ? "Stock faible" : "En stock"}
@@ -203,24 +221,23 @@ export default function Search() {
                   </span>
                 </div>
                 <div className="card-actions">
-                  {s.pharmacy.phone && (
-                    <a className="call" href={`tel:${s.pharmacy.phone.replace(/\s/g, "")}`}>
-                      Appeler
-                    </a>
+                  {p.phone && (
+                    <a className="call" href={`tel:${p.phone.replace(/\s/g, "")}`}>Appeler</a>
                   )}
                   {wa && (
                     <a className="call wa" href={wa} target="_blank" rel="noopener noreferrer">
                       WhatsApp
                     </a>
                   )}
-                  <button
-                    className="btn"
-                    onClick={() => setReservingId(reservingId === s.id ? null : s.id)}
-                  >
-                    {reservingId === s.id ? "Fermer" : "Réserver"}
+                  <button className="btn" onClick={() => togglePanel(s.id, "reserve")}>
+                    {isOpen && panel.type === "reserve" ? "Fermer" : "Réserver"}
                   </button>
                 </div>
-                {reservingId === s.id && <ReserveForm stock={s} />}
+                <button className="report-link" onClick={() => togglePanel(s.id, "report")}>
+                  Signaler une erreur
+                </button>
+                {isOpen && panel.type === "reserve" && <ReserveForm stock={s} />}
+                {isOpen && panel.type === "report" && <ReportForm pharmacy={p} />}
               </li>
             );
           })}

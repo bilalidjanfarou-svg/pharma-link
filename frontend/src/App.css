@@ -171,3 +171,29 @@ input::placeholder { color: #7A8A84; }
   .audience { grid-template-columns: 1fr 1fr; }
 }
 }
+/* Ouverture et signalement */
+.open-now { color: #07553B; font-weight: 700; }
+.closed-now { color: var(--muted); font-weight: 700; }
+.report-link { align-self: flex-start; padding: 4px 0; border: 0; background: none; color: var(--muted); font-size: 12px; text-decoration: underline; cursor: pointer; }
+
+/* Pages légales */
+.legal { max-width: 800px; }
+.legal h3 { margin: 28px 0 8px; font-family: "Space Grotesk", sans-serif; font-size: 20px; }
+.legal p, .legal li { color: var(--muted); line-height: 1.7; }
+.legal ul { padding-left: 20px; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

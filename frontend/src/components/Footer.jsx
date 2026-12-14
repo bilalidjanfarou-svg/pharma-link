@@ -24,6 +24,7 @@ export default function Footer({ onNavigate, loggedIn }) {
               <button onClick={() => onNavigate(loggedIn ? "dashboard" : "login")}>
                 Espace pharmacie
               </button>
+              <li><button onClick={() => onNavigate("legal")}>Mentions légales</button></li>
             </li>
           </ul>
         </nav>

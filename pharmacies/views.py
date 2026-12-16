@@ -9,7 +9,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework import viewsets, permissions, generics
 from rest_framework.exceptions import PermissionDenied, ValidationError
-from .models import Pharmacy, Medicine, Stock, Reservation
+from .models import Pharmacy, Medicine, Stock, Reservation, Report
 from .serializers import (
     PharmacySerializer,
     MedicineSerializer,
@@ -18,6 +18,7 @@ from .serializers import (
     ReservationCreateSerializer,
     MyReservationSerializer,
     MyPharmacySerializer,
+    ReportSerializer,
 )
 
 class ExpireDutyMixin:
@@ -78,6 +79,7 @@ class ReservationCreateView(generics.CreateAPIView):
     serializer_class = ReservationCreateSerializer
     permission_classes = [permissions.AllowAny]
     authentication_classes = []  # ignore un éventuel ancien token dans le navigateur
+    throttle_scope = "reservations"
 
 
 class MyReservationViewSet(viewsets.ModelViewSet):
@@ -209,3 +211,28 @@ class MyPharmacyView(ExpireDutyMixin, generics.RetrieveUpdateAPIView):
             serializer.save(duty_until=timezone.now() + timedelta(days=7) if on_duty else None)
         else:
             serializer.save()
+
+class ReportCreateView(generics.CreateAPIView):
+    """Signalement d'une erreur sur une pharmacie, sans compte."""
+    queryset = Report.objects.all()
+    serializer_class = ReportSerializer
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+    throttle_scope = "reports" 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

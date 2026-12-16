@@ -1,12 +1,20 @@
 from rest_framework import serializers
-from .models import Pharmacy, Medicine, Stock, Reservation
+from .models import Pharmacy, Medicine, Stock, Reservation, Report
 
 
 class PharmacySerializer(serializers.ModelSerializer):
+    is_open_now = serializers.SerializerMethodField()
+
     class Meta:
         model = Pharmacy
-        fields = "__all__"
+        fields = [
+            "id", "name", "region", "city", "neighborhood", "address", "phone",
+            "latitude", "longitude", "is_on_duty",
+            "opening_time", "closing_time", "open_sunday", "is_open_now",
+        ]
 
+    def get_is_open_now(self, obj):
+        return obj.is_open_now()
 
 class MedicineSerializer(serializers.ModelSerializer):
     class Meta:
@@ -59,12 +67,35 @@ class MyReservationSerializer(serializers.ModelSerializer):
         read_only_fields = ["customer_name", "customer_phone", "quantity", "created_at"]
 
 class MyPharmacySerializer(serializers.ModelSerializer):
-    """La pharmacie connectée ne peut modifier que sa garde, son téléphone et sa localisation."""
+    """La pharmacie connectée ne modifie que sa garde, ses horaires, son téléphone et sa localisation."""
 
     class Meta:
         model = Pharmacy
-        fields = ["id", "name", "region", "city", "neighborhood", "phone", "is_on_duty", "duty_until"]
+        fields = [
+            "id", "name", "region", "city", "neighborhood", "phone",
+            "is_on_duty", "duty_until", "opening_time", "closing_time", "open_sunday",
+        ]
         read_only_fields = ["name", "region", "city", "duty_until"]
+
+
+class ReportSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Report
+        fields = ["id", "pharmacy", "reason", "message"]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

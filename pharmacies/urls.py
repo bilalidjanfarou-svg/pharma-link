@@ -10,6 +10,7 @@ from .views import (
     MyReservationViewSet,
     AnalyticsView,
     MyPharmacyView,
+    ReportCreateView,
 )
 
 router = DefaultRouter()
@@ -22,6 +23,7 @@ router.register("my-reservations", MyReservationViewSet, basename="my-reservatio
 urlpatterns = router.urls + [
     path("login/", obtain_auth_token),
     path("reservations/", ReservationCreateView.as_view()),
+    path("reports/", ReportCreateView.as_view()),
     path("analytics/", AnalyticsView.as_view()),
     path("my-pharmacy/", MyPharmacyView.as_view()),
 ]
